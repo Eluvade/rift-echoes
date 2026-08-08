@@ -20,7 +20,10 @@ const FLARE_SIZE = 420;  // L2 energy-flare corona (Legendary+)
 
 interface TierShape {
   color: [number, number, number];
-  /** Star quad size in px (0 = no star, e.g. Common). Bigger = higher rarity. */
+  /** Star quad size in px. Bigger = higher rarity. Every tier has one: a drop
+   *  with only the glow + ring has no emissive core, so it never crosses the
+   *  bloom knee and reads as nebula haze rather than a light source. 0 disables
+   *  the layer, but no shipped tier uses it. */
   starSize: number;
   /** L1 ring quad size in px. Scales (gently) with rarity so the ring frames
    *  the star proportionally — a constant ring dwarfs the smaller low-tier
@@ -139,7 +142,7 @@ function makeRarity(t: TierShape): RarityConfig {
 }
 
 export const RARITY_CONFIGS: Record<Rarity, RarityConfig> = {
-  [Rarity.Common]:    makeRarity({ color: [0.85, 0.85, 0.90], starSize: 0,   ringSize: 560, starLX: 0.70, particles: 0,  flare: false }),
+  [Rarity.Common]:    makeRarity({ color: [0.85, 0.85, 0.90], starSize: 340, ringSize: 560, starLX: 0.70, particles: 0,  flare: false }),
   [Rarity.Uncommon]:  makeRarity({ color: [0.25, 0.95, 0.40], starSize: 450, ringSize: 620, starLX: 0.70, particles: 8,  flare: false }),
   [Rarity.Rare]:      makeRarity({ color: [0.30, 0.55, 1.00], starSize: 520, ringSize: 680, starLX: 0.68, particles: 14, flare: false }),
   [Rarity.Epic]:      makeRarity({ color: [0.75, 0.30, 1.00], starSize: 660, ringSize: 740, starLX: 0.66, particles: 22, flare: false }),
