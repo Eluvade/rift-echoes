@@ -10,6 +10,9 @@
   ],
   "scripts": {
     "build": "tsc",
+    "test": "npm run build && node --test test/core.test.mjs test/engine.test.mjs",
+    "test:visual": "npm run build && node --test test/visual.test.mjs",
+    "bench": "npm run build && node scripts/bench.mjs",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
