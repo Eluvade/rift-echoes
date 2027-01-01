@@ -41,7 +41,7 @@ const makeRarity = ({ color, star, starWidth, ring, particles = 0, flare = false
   color,
   layers: [
     sprite('glow', GLOW_SIZE, [0, 0.16, 0.7, 0.7]),
-    sprite('ring', ring, [0.5, 0.1, 0.26, 0.9]),
+    sprite('ring', ring, [0.5, 0.085, 0.26, 0.9]),
     ...(flare ? [sprite('flare', FLARE_SIZE, [1, 0.35, 0.95, 2.6])] : []),
     sprite('star', star, [starWidth, 1.2, 1, 1]),
     ...(particles > 0

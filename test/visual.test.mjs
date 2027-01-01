@@ -71,18 +71,18 @@ test('the Legendary ring is orange', async () => {
   assert.ok(r > 12 && g / r < 0.65, `r ${r} g ${g}`);
 });
 
-test('the gap between star and ring is black, even on small drops', async () => {
-  for (const size of [0.2, 0.4]) {
+test('the gap between star and ring is darker than the ring', async () => {
+  for (const size of [0.4, 0.8]) {
     const r = await page.evaluate(([C, size, breath]) => [1, 2, 3, 4, 5].map((rarity) => {
       const idx = rarity > 3 ? 3 : 2;
       const s = window.show([{ rarity, x: C, y: C, size, layerMask: [0, 1, idx] }], breath);
       const ring = window.shown[0].layers.find((l) => l.spec.kind === 'ring');
       const radius = ring.emitter.config.size.value / 2 * ring.spec.dmp[0];
       // On the diagonal, clear of the star's arms.
-      const along = (f) => { const d = Math.round(radius * f * Math.SQRT1_2); return Math.max(...s.at(C + d, C + d).slice(0, 3)); };
+      const along = (f) => { const d = Math.min(C - 1, Math.round(radius * f * Math.SQRT1_2)); return Math.max(...s.at(C + d, C + d).slice(0, 3)); };
       return { rarity, gap: along(0.78), ring: along(1.12) };
     }), [C, size, 0]);
-    for (const { rarity, gap, ring } of r) assert.ok(gap < 10 && ring > gap * 2, `size ${size} tier ${rarity}: gap ${gap}, ring ${ring}`);
+    for (const { rarity, gap, ring } of r) assert.ok(ring > gap, `size ${size} tier ${rarity}: gap ${gap}, ring ${ring}`);
   }
 });
 

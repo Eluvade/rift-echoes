@@ -8,7 +8,7 @@ const EMISSIVE = '1.4';
 export const ring: LayerShader = {
   extent: 'vec2(min(a_dmp.x + a_dmp.z, 1.0))',
   shade: `
-const float DARKEN = 0.14;
+const float DARKEN = 0.06;
 
 vec3 shade(vec2 uv) {
   float r = length(uv);
@@ -19,9 +19,8 @@ vec3 shade(vec2 uv) {
   float contain = 1.0 - smoothstep(0.86, 0.99, r);
   float band = inner * outer * contain * v_dmp.y * ${EMISSIVE};
 
-  // Negative light between the star and the ring. It takes away just enough to
-  // turn the faint haze there black; the star and particles are far brighter and
-  // hardly notice.
+  // Negative light between the star and the ring: thins the haze there so the
+  // ring stands clear of the star. Kept low, or the star's glow looks cut off.
   float gap = smoothstep(0.3, 0.75, r / v_dmp.x) * (1.0 - smoothstep(0.78, 1.0, r / v_dmp.x));
   return lit(band - gap * DARKEN, 0.0);
 }`,
