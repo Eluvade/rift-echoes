@@ -23,7 +23,7 @@ Rift Echoes renders animated, rarity-tiered loot-drop effects ("cargo caches")
 in the browser. It's a self-contained **WebGL2 + TypeScript** module with **zero
 runtime dependencies** — no three.js, no PixiJS. Each drop is composed from
 additively-blended emitter layers rendered into an HDR framebuffer and finished
-with bloom and ACES tonemapping.
+with bloom and tonemapping.
 
 Built for [Abyssal Rift](https://abyssalrift.eluvade.com) — a 2D space
 exploration MMORPG.
@@ -40,7 +40,9 @@ exploration MMORPG.
   its own colour, star shape, and particle density.
 - Pure WebGL2 instanced rendering; emitters of the same kind batch into a single
   draw call across every live drop.
-- HDR pipeline (`RGBA16F` → bloom → ACES) so emissive cores can bloom past 1.0.
+- HDR pipeline (`RGBA16F` → pyramid bloom → ACES) so emissive cores can bloom past 1.0.
+- Work scales with what's lit: off-screen drops are skipped, post-processing is
+  limited to the lit region, and an empty scene costs no GPU time.
 - Many drops share one canvas and one renderer; place each by `x`/`y`.
 
 ## Install
@@ -97,8 +99,10 @@ const drop = renderer.createCargoCache({
   size: 1.0,
 });
 
-// When the drop is collected / despawned:
+// When the drop expires:
 drop.destroy();
+// Or when something collects it, send the sparks to that point:
+drop.destroy({ toward: collector });   // any object with live x, y
 ```
 
 ## API
@@ -115,12 +119,16 @@ drop.destroy();
   render loop is running.
 - `renderer.createCargoCache(params): CargoCache` — spawns a drop. `params`:
   `{ rarity, x?, y?, size? }`.
+- `renderer.removeCargoCache(cache)` — removes a drop at once, without the despawn.
+- `renderer.draw()` — draws the current state once, without advancing time.
 - `renderer.destroy()` — tears down GL resources and stops the loop.
 
 ### `CargoCache`
 
 - `cache.x`, `cache.y` — mutable; move a live drop by assigning.
-- `cache.destroy()` — plays the despawn and removes the drop.
+- `cache.destroy({ toward? })` — plays the despawn and removes the drop. Higher
+  tiers get a bigger one. Pass `toward: { x, y }` (same device pixels as the drop)
+  to send the sparks there; it is read every frame, so a live object is followed.
 - `cache.finished` — `true` once the despawn has fully played out.
 
 ### `Rarity` / `RARITY_CONFIGS`
@@ -151,9 +159,24 @@ server (e.g. `npx serve .`) and open `examples/index.html` or
 
 ```sh
 npm run build                     # tsc → dist/
+npm test                          # core + engine unit tests (no browser)
+npm run test:visual               # pixel checks (npx playwright install chromium);
+                                  # BROWSER=firefox or BROWSER=webkit to switch engine
+npm run bench                     # frame times on your GPU
+node scripts/compare.mjs <label> [dist ...]        # all tiers side by side, per build
 node scripts/shoot.mjs <label> <Rarity> [layers]   # single headless screenshot
 node scripts/contact.mjs <label>  # per-layer × per-rarity contact sheet (PNG)
 ```
+
+The code is split into ports and adapters:
+
+- `src/core/` — emitters, recipes, curves, frame building. Plain TypeScript, no
+  DOM or GL, so it runs and tests in Node.
+- `src/ports.ts` — what the engine needs from outside: `RenderBackend`,
+  `FrameLoop`, `Surface`.
+- `src/RiftEngine.ts` — live drops and the clock; talks only to ports.
+- `src/adapters/` — the WebGL2 backend (shaders, bloom) and the browser canvas.
+- `src/RiftRenderer.ts` — wires the adapters into the engine.
 
 ## License
 
